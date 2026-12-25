@@ -1,0 +1,109 @@
+---
+title: "Interactive Map of Iconic Landmarks in India"
+author: "Coursera Developing Data Products - R Markdown and Leaflet"
+date: "December 25, 2026"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+```
+
+## Overview
+
+This web page was created using **R Markdown** and **Leaflet** for the Coursera *Developing Data Products* peer-graded assignment.
+
+- **Date Created:** `r format(Sys.Date(), "%B %d, %Y")`
+- **Interactive Features:** Click any marker to view landmark details and a link to more information. Use the layer control in the top-right corner to switch map styles or toggle categories.
+
+## Interactive Leaflet Map
+
+```{r leaflet-map, echo=FALSE}
+library(leaflet)
+
+landmarks <- data.frame(
+  name = c(
+    "Taj Mahal",
+    "India Gate",
+    "Gateway of India",
+    "Hawa Mahal",
+    "Victoria Memorial",
+    "Charminar",
+    "Mysore Palace",
+    "Golden Temple"
+  ),
+  city = c(
+    "Agra, Uttar Pradesh",
+    "New Delhi",
+    "Mumbai, Maharashtra",
+    "Jaipur, Rajasthan",
+    "Kolkata, West Bengal",
+    "Hyderabad, Telangana",
+    "Mysuru, Karnataka",
+    "Amritsar, Punjab"
+  ),
+  category = c(
+    "UNESCO Heritage",
+    "Monument",
+    "Monument",
+    "Palace",
+    "Monument",
+    "Monument",
+    "Palace",
+    "Spiritual"
+  ),
+  lat = c(27.1751, 28.6129, 18.9220, 26.9239, 22.5448, 17.3616, 12.3052, 31.6200),
+  lng = c(78.0421, 77.2295, 72.8347, 75.8267, 88.3426, 78.4747, 76.6552, 74.8765),
+  info = c(
+    "Ivory-white marble mausoleum built in 1632.",
+    "War memorial located astride the Kartavya Path.",
+    "Arch-monument built in the early 20th century overlooking the Arabian Sea.",
+    "Iconic red and pink sandstone palace with 953 jharokhas.",
+    "Large marble building dedicated to the memory of Queen Victoria.",
+    "Historic mosque and monument constructed in 1591.",
+    "Historical royal residence of the Wadiyar dynasty.",
+    "Preeminent spiritual site of Sikhism (Harmandir Sahib)."
+  ),
+  stringsAsFactors = FALSE
+)
+
+pal <- colorFactor(
+  palette = c("#e74c3c", "#3498db", "#9b59b6", "#f39c12"),
+  domain = landmarks$category
+)
+
+popups <- paste0(
+  "<strong>", landmarks$name, "</strong><br/>",
+  "<em>", landmarks$city, "</em><br/>",
+  "Category: ", landmarks$category, "<br/>",
+  landmarks$info
+)
+
+leaflet(landmarks) %>%
+  addTiles(group = "OpenStreetMap") %>%
+  addProviderTiles(providers$CartoDB.Positron, group = "CartoDB Light") %>%
+  addProviderTiles(providers$Esri.WorldImagery, group = "Satellite") %>%
+  setView(lng = 78.9629, lat = 22.5937, zoom = 5) %>%
+  addCircleMarkers(
+    lng = ~lng,
+    lat = ~lat,
+    radius = 9,
+    color = "#ffffff",
+    weight = 2,
+    fillColor = ~pal(category),
+    fillOpacity = 0.9,
+    popup = popups,
+    label = ~name
+  ) %>%
+  addLegend(
+    position = "bottomright",
+    pal = pal,
+    values = ~category,
+    title = "Landmark Category",
+    opacity = 0.9
+  ) %>%
+  addLayersControl(
+    baseGroups = c("OpenStreetMap", "CartoDB Light", "Satellite"),
+    options = layersControlOptions(collapsed = FALSE)
+  )
+```
